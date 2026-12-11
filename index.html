@@ -253,13 +253,142 @@
 
     [hidden], dialog.lightbox [hidden] { display: none; }
 
+    /* ---------- Liquid glass ----------
+       A plain-CSS take on the Liquid Glass UI look: frosted, saturated panels with a
+       bright top rim, floating pill controls, and a colourful wallpaper behind them so
+       the glass has something to bend. Overrides the surfaces defined above. */
+    :root {
+      --radius: 28px;
+      --radius-sm: 20px;
+      --line: rgba(255, 255, 255, .12);
+      --surface: rgba(255, 255, 255, .07);
+      --surface-2: rgba(255, 255, 255, .12);
+      --glass-fill: linear-gradient(180deg, rgba(255, 255, 255, .13), rgba(255, 255, 255, .05) 45%, rgba(255, 255, 255, .07));
+      --glass-blur: blur(22px) saturate(180%);
+      --glass-rim: rgba(255, 255, 255, .16);
+      --glass-edge:
+        inset 0 1px 0 rgba(255, 255, 255, .34),
+        inset 0 -1px 0 rgba(255, 255, 255, .07),
+        inset 1px 0 0 rgba(255, 255, 255, .05),
+        inset -1px 0 0 rgba(255, 255, 255, .05);
+      --glass-drop: 0 18px 44px -24px rgba(0, 0, 0, .75);
+      --spring: cubic-bezier(.34, 1.56, .64, 1);
+    }
+    body::before {
+      content: ""; position: fixed; inset: -12vmax; z-index: -10; pointer-events: none;
+      background:
+        radial-gradient(30vmax 30vmax at 10% 16%, rgba(65, 227, 195, .42), transparent 70%),
+        radial-gradient(34vmax 34vmax at 90% 28%, rgba(124, 108, 255, .48), transparent 70%),
+        radial-gradient(28vmax 28vmax at 72% 90%, rgba(255, 55, 95, .32), transparent 70%),
+        radial-gradient(26vmax 26vmax at 18% 84%, rgba(255, 159, 10, .24), transparent 70%);
+      animation: aurora 42s ease-in-out infinite alternate;
+    }
+    @keyframes aurora { to { transform: translate3d(5vmax, -4vmax, 0) rotate(10deg) scale(1.08); } }
+    .section + .section { border-top: 0; }
+    .hero-bg { mask-image: linear-gradient(180deg, #000 55%, transparent); -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent); }
+    .hero-veil { background:
+      radial-gradient(60% 55% at 15% 20%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
+      radial-gradient(45% 45% at 85% 80%, color-mix(in srgb, var(--accent-2) 24%, transparent), transparent 70%),
+      linear-gradient(180deg, color-mix(in srgb, var(--bg) 30%, transparent), transparent); }
+
+    /* The glass material */
+    .glass, .card, .fact, .skill-group, .contact-card, .btn, .filters, .nav-toggle,
+    dialog.lightbox .lb-close, .nav .wrap::before {
+      background: var(--glass-fill);
+      -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-rim);
+      box-shadow: var(--glass-edge), var(--glass-drop);
+    }
+
+    /* Floating pill nav. The glass sits on a pseudo-element so the mobile menu,
+       which hangs outside the bar, can still blur the page behind it. */
+    .nav { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; border: 0; padding-top: 12px; pointer-events: none; }
+    .nav .wrap { position: relative; z-index: 0; pointer-events: auto; min-height: 58px; padding-inline: 10px 8px; border-radius: 999px; }
+    .nav .wrap::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; }
+    .nav-links a:hover, .nav-links a.active { background: rgba(255, 255, 255, .14); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22); }
+    .socials a { border-radius: 999px; }
+    .nav-toggle { border-radius: 999px; }
+    .hero { margin-top: -70px; padding-top: 70px; min-height: 100svh; }
+    @media (min-width: 861px) { .nav-menu { display: flex; align-items: center; gap: 10px; } }
+    @media (max-width: 860px) {
+      .nav-menu { inset-inline: 0; top: calc(100% + 10px); border-radius: 26px; border: 1px solid var(--glass-rim);
+        background: linear-gradient(180deg, rgba(20, 24, 33, .72), rgba(20, 24, 33, .58));
+        -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--glass-edge), var(--glass-drop); }
+    }
+
+    /* Buttons: swell under the pointer, squeeze on press */
+    .btn { position: relative; overflow: hidden; isolation: isolate;
+      transition: transform .5s var(--spring), background .25s, border-color .25s, box-shadow .25s; }
+    .btn:hover { transform: translateY(-2px) scale(1.03); background: var(--glass-fill), rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .26); }
+    .btn:active { transform: scale(.97); transition-duration: .15s; }
+    .btn.primary { color: var(--accent-ink); border-color: rgba(255, 255, 255, .35);
+      background: linear-gradient(180deg, rgba(150, 255, 232, .95), rgba(65, 227, 195, .88) 55%, rgba(40, 200, 170, .9));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), inset 0 -2px 6px rgba(6, 44, 37, .25), 0 14px 34px -16px rgba(65, 227, 195, .7); }
+    .btn.primary:hover { background: linear-gradient(180deg, rgba(175, 255, 240, .98), rgba(90, 236, 207, .92) 55%, rgba(50, 212, 182, .92)); }
+
+    /* Pointer-following specular highlight (position set by script) */
+    .btn::before, .card::before, .filters button::before {
+      content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s;
+      background: radial-gradient(160px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, .22), transparent 65%);
+    }
+    .btn::before { z-index: -1; }
+    .btn:hover::before, .card:hover::before, .filters button:hover::before { opacity: 1; }
+
+    /* Filters as a segmented glass control with a solid resting pill */
+    .filters { display: inline-flex; padding: 5px; gap: 2px; border-radius: 26px; }
+    .filters button { position: relative; background: transparent; border-color: transparent; transition: color .2s, background .35s var(--ease), box-shadow .35s, transform .45s var(--spring); }
+    .filters button:hover { border-color: transparent; }
+    .filters button:active { transform: scale(.95); }
+    .filters button[aria-pressed="true"] { background: #fff; color: #0b0e14; border-color: transparent; box-shadow: 0 6px 18px -8px rgba(0, 0, 0, .6), inset 0 -1px 0 rgba(0, 0, 0, .08); }
+
+    /* Cards and panels */
+    .card { position: relative; }
+    .card::before { z-index: 2; }
+    .card:hover { border-color: rgba(255, 255, 255, .26); box-shadow: var(--glass-edge), 0 30px 70px -30px rgba(0, 0, 0, .85), 0 24px 60px -34px color-mix(in srgb, var(--accent) 45%, transparent); }
+    .card-media { background: rgba(0, 0, 0, .25); }
+    .card-media::after { border-radius: 999px; border: 1px solid var(--glass-rim); background: rgba(255, 255, 255, .14);
+      -webkit-backdrop-filter: blur(10px) saturate(180%); backdrop-filter: blur(10px) saturate(180%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35); }
+    .card-links a { background: rgba(255, 255, 255, .05); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12); transition: border-color .2s, background .2s, transform .4s var(--spring); }
+    .card-links a:hover { transform: translateY(-1px); background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .26); }
+    .chip, .entry ul.projects li { background: rgba(255, 255, 255, .07); border-color: rgba(255, 255, 255, .12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1); }
+    .portrait { border-color: var(--glass-rim); box-shadow: var(--glass-edge), var(--glass-drop); }
+    .contact-card { background:
+      radial-gradient(70% 90% at 0% 0%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 60%),
+      radial-gradient(60% 80% at 100% 100%, color-mix(in srgb, var(--accent-2) 20%, transparent), transparent 60%), var(--glass-fill); }
+    /* Contact form */
+    .contact-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); align-items: start; }
+    @media (max-width: 860px) { .contact-grid { grid-template-columns: 1fr; } }
+    .contact-form { display: grid; gap: 16px; padding: clamp(20px, 3vw, 28px); border-radius: 24px; border: 1px solid var(--glass-rim);
+      background: rgba(9, 11, 16, .35); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14); }
+    .field { display: grid; gap: 6px; }
+    .field label { font-size: 0.85rem; font-weight: 500; color: var(--muted); }
+    .field input, .field textarea {
+      font: inherit; color: var(--text); width: 100%; padding: 12px 16px; border-radius: 16px;
+      background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .14);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, .35); transition: border-color .2s, background .2s, box-shadow .2s; }
+    .field textarea { resize: vertical; min-height: 130px; }
+    .field input:focus, .field textarea:focus { outline: none; background: rgba(255, 255, 255, .1); border-color: color-mix(in srgb, var(--accent) 70%, transparent);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, .35), 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); }
+    .field [aria-invalid="true"] { border-color: #ff6b81; }
+    .hp { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+    .form-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+    .form-foot .btn[disabled] { cursor: progress; opacity: .85; }
+    .form-status { font-size: 0.9rem; color: var(--muted); }
+    .form-status.ok { color: var(--accent); }
+    .form-status.err { color: #ff8a9b; }
+    .contact-meta a { color: var(--accent); }
+
+    dialog.lightbox .lb-close { border-radius: 999px; transition: transform .45s var(--spring); }
+    dialog.lightbox .lb-close:hover { transform: scale(1.08); }
+
     /* ---------- Motion ---------- */
     .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
     .reveal.in { opacity: 1; transform: none; }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       .reveal { opacity: 1; transform: none; transition: none; }
-      .hero-grid { animation: none; }
+      .hero-grid, body::before { animation: none; }
+      .btn:hover, .btn:active, .filters button:active, .card-links a:hover, dialog.lightbox .lb-close:hover { transform: none; }
       .card, .card-media img, .btn { transition: none; }
       .rotator span { transition: none; }
     }
@@ -304,7 +433,7 @@
         <p class="tagline">Ten-plus years in Unity and Unreal, from AAA mobile to award-winning VR films. Lately: <span class="rotator" id="rotator" aria-live="polite"><span class="on">VR films at Venice</span><span>free-roam VR arenas</span><span>three.js web games</span><span>engine tools</span><span>Game Boy homebrew</span></span></p>
         <div class="hero-cta">
           <a class="btn primary" href="#work">See the work</a>
-          <a class="btn" href="mailto:jorge@confusedgame.dev">Get in touch</a>
+          <a class="btn" href="#contact">Get in touch</a>
         </div>
         <ul class="hero-stats" aria-label="Highlights">
           <li><strong>10+</strong>years in games</li>
@@ -680,17 +809,43 @@
     <section class="section" id="contact" aria-labelledby="contact-title">
       <div class="wrap">
         <div class="contact-card reveal">
-          <p class="eyebrow">Contact</p>
-          <h2 id="contact-title">Building something in VR, Unity or the browser?</h2>
-          <p class="lede">I am open to engineering leadership roles, VR and real-time projects, and the occasional collaboration. Email is fastest.</p>
-          <div class="contact-row">
-            <a class="btn primary" href="mailto:jorge@confusedgame.dev">jorge@confusedgame.dev</a>
-            <a class="btn" href="https://www.linkedin.com/in/jorge-pedrero-b3224428/" target="_blank" rel="noopener">LinkedIn</a>
-            <a class="btn" href="https://github.com/ConfusedGameDev" target="_blank" rel="noopener">GitHub</a>
-          </div>
-          <div class="contact-meta">
-            <span>Tokyo, Japan</span>
-            <span>Japanese · English · Spanish</span>
+          <div class="contact-grid">
+            <div>
+              <p class="eyebrow">Contact</p>
+              <h2 id="contact-title">Building something in VR, Unity or the browser?</h2>
+              <p class="lede">I am open to engineering leadership roles, VR and real-time projects, and the occasional collaboration. Send a message and I will reply by email.</p>
+              <div class="contact-row">
+                <a class="btn" href="https://www.linkedin.com/in/jorge-pedrero-b3224428/" target="_blank" rel="noopener">LinkedIn</a>
+                <a class="btn" href="https://github.com/ConfusedGameDev" target="_blank" rel="noopener">GitHub</a>
+              </div>
+              <div class="contact-meta">
+                <span>Tokyo, Japan</span>
+                <span>Japanese · English · Spanish</span>
+                <span>Or email <a href="mailto:jorge@confusedgame.dev">jorge@confusedgame.dev</a></span>
+              </div>
+            </div>
+            <!-- Submissions go through Web3Forms (https://web3forms.com), which emails them on.
+                 Put the access key for jorge@confusedgame.dev in data-access-key; the key is public by design.
+                 With no key the form falls back to opening the visitor's mail app. -->
+            <form class="contact-form" id="contact-form" data-access-key="b4c15bb5-346e-4e4a-a9fe-fcfed4c7c8a6" novalidate>
+              <div class="field">
+                <label for="cf-name">Name</label>
+                <input id="cf-name" name="name" type="text" autocomplete="name" required maxlength="120">
+              </div>
+              <div class="field">
+                <label for="cf-email">Email</label>
+                <input id="cf-email" name="email" type="email" autocomplete="email" required maxlength="200">
+              </div>
+              <div class="field">
+                <label for="cf-message">Message</label>
+                <textarea id="cf-message" name="message" rows="5" required maxlength="5000"></textarea>
+              </div>
+              <input class="hp" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
+              <div class="form-foot">
+                <button class="btn primary" type="submit"><span class="label">Send message</span></button>
+                <p class="form-status" role="status" aria-live="polite"></p>
+              </div>
+            </form>
           </div>
         </div>
         <footer>
@@ -776,6 +931,54 @@
         const run = () => applyFilter(b.dataset.filter);
         (document.startViewTransition && !reduce) ? document.startViewTransition(run) : run();
       }));
+
+      /* Glass highlight follows the pointer */
+      if (!reduce && matchMedia('(hover: hover)').matches) {
+        document.addEventListener('pointermove', e => {
+          const el = e.target.closest?.('.btn, .card, .filters button'); if (!el) return;
+          const r = el.getBoundingClientRect();
+          el.style.setProperty('--mx', `${e.clientX - r.left}px`);
+          el.style.setProperty('--my', `${e.clientY - r.top}px`);
+        }, { passive: true });
+      }
+
+      /* Contact form (Web3Forms) */
+      const form = $('#contact-form');
+      if (form) {
+        const status = $('.form-status', form), submit = $('button[type="submit"]', form), label = $('.label', submit);
+        const fields = $$('input:not(.hp), textarea', form);
+        const say = (text, kind = '') => { status.textContent = text; status.className = `form-status ${kind}`; };
+        fields.forEach(f => f.addEventListener('input', () => f.removeAttribute('aria-invalid')));
+        form.addEventListener('submit', async e => {
+          e.preventDefault();
+          const bad = fields.filter(f => !f.value.trim() || !f.checkValidity());
+          fields.forEach(f => bad.includes(f) ? f.setAttribute('aria-invalid', 'true') : f.removeAttribute('aria-invalid'));
+          if (bad.length) { bad[0].focus(); say(bad[0].type === 'email' && bad[0].value ? 'That email address does not look right.' : 'Please fill in every field.', 'err'); return; }
+
+          const data = Object.fromEntries(new FormData(form));
+          if (data.botcheck) { form.reset(); say('Thanks, your message is on its way.', 'ok'); return; }
+          const key = form.dataset.accessKey;
+          if (!key) {
+            location.href = `mailto:jorge@confusedgame.dev?subject=${encodeURIComponent(`Portfolio message from ${data.name}`)}&body=${encodeURIComponent(`${data.message}\n\n${data.name} <${data.email}>`)}`;
+            say('Opening your mail app…'); return;
+          }
+
+          submit.disabled = true; label.textContent = 'Sending…'; say('');
+          try {
+            const res = await fetch('https://api.web3forms.com/submit', {
+              method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+              body: JSON.stringify({ access_key: key, subject: `Portfolio message from ${data.name}`, from_name: 'confusedgamedev.github.io', name: data.name, email: data.email, message: data.message, botcheck: false })
+            });
+            const out = await res.json().catch(() => ({}));
+            if (!res.ok || !out.success) throw new Error(out.message || res.statusText);
+            form.reset(); label.textContent = 'Sent ✓'; say('Thanks! I will get back to you by email.', 'ok');
+            setTimeout(() => { label.textContent = 'Send message'; submit.disabled = false; }, 4000);
+          } catch {
+            label.textContent = 'Send message'; submit.disabled = false;
+            say('The message could not be sent. Please try again, or email jorge@confusedgame.dev.', 'err');
+          }
+        });
+      }
 
       /* Lightbox */
       const lb = $('#lightbox'), lbImg = $('#lb-img'), lbVid = $('#lb-video'), lbCap = $('#lb-cap');

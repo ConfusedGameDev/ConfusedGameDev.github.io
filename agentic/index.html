@@ -141,12 +141,85 @@
     footer { padding: 40px 0 44px; color: var(--muted); font-size: 0.85rem; display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; }
     footer a { color: var(--muted); }
 
+    /* Liquid glass: mirrors the block of the same name in ../index.html. */
+    :root {
+      --radius: 28px;
+      --line: rgba(255, 255, 255, .12);
+      --surface: rgba(255, 255, 255, .07);
+      --surface-2: rgba(255, 255, 255, .12);
+      --glass-fill: linear-gradient(180deg, rgba(255, 255, 255, .13), rgba(255, 255, 255, .05) 45%, rgba(255, 255, 255, .07));
+      --glass-blur: blur(22px) saturate(180%);
+      --glass-rim: rgba(255, 255, 255, .16);
+      --glass-edge:
+        inset 0 1px 0 rgba(255, 255, 255, .34),
+        inset 0 -1px 0 rgba(255, 255, 255, .07),
+        inset 1px 0 0 rgba(255, 255, 255, .05),
+        inset -1px 0 0 rgba(255, 255, 255, .05);
+      --glass-drop: 0 18px 44px -24px rgba(0, 0, 0, .75);
+      --spring: cubic-bezier(.34, 1.56, .64, 1);
+    }
+    body::before {
+      content: ""; position: fixed; inset: -12vmax; z-index: -10; pointer-events: none;
+      background:
+        radial-gradient(30vmax 30vmax at 10% 16%, rgba(65, 227, 195, .42), transparent 70%),
+        radial-gradient(34vmax 34vmax at 90% 28%, rgba(124, 108, 255, .48), transparent 70%),
+        radial-gradient(28vmax 28vmax at 72% 90%, rgba(255, 55, 95, .32), transparent 70%),
+        radial-gradient(26vmax 26vmax at 18% 84%, rgba(255, 159, 10, .24), transparent 70%);
+      animation: aurora 42s ease-in-out infinite alternate;
+    }
+    @keyframes aurora { to { transform: translate3d(5vmax, -4vmax, 0) rotate(10deg) scale(1.08); } }
+
+    .card, .btn, .nav-toggle, .nav .wrap::before {
+      background: var(--glass-fill);
+      -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-rim);
+      box-shadow: var(--glass-edge), var(--glass-drop);
+    }
+
+    .nav { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; border: 0; padding-top: 12px; pointer-events: none; }
+    .nav .wrap { position: relative; z-index: 0; pointer-events: auto; min-height: 58px; padding-inline: 10px 8px; border-radius: 999px; }
+    .nav .wrap::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; }
+    .nav-links a:hover, .nav-links a.active { background: rgba(255, 255, 255, .14); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22); }
+    .nav-toggle { border-radius: 999px; }
+    @media (max-width: 860px) {
+      .nav-menu { inset-inline: 0; top: calc(100% + 10px); border-radius: 26px; border: 1px solid var(--glass-rim);
+        background: linear-gradient(180deg, rgba(20, 24, 33, .72), rgba(20, 24, 33, .58));
+        -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--glass-edge), var(--glass-drop); }
+    }
+
+    .btn { position: relative; overflow: hidden; isolation: isolate;
+      transition: transform .5s var(--spring), background .25s, border-color .25s, box-shadow .25s; }
+    .btn:hover { transform: translateY(-2px) scale(1.03); background: var(--glass-fill), rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .26); }
+    .btn:active { transform: scale(.97); transition-duration: .15s; }
+    .btn.primary, .card-links a.play { color: var(--accent-ink); border-color: rgba(255, 255, 255, .35);
+      background: linear-gradient(180deg, rgba(150, 255, 232, .95), rgba(65, 227, 195, .88) 55%, rgba(40, 200, 170, .9));
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), inset 0 -2px 6px rgba(6, 44, 37, .25), 0 14px 34px -16px rgba(65, 227, 195, .7); }
+    .btn.primary:hover, .card-links a.play:hover { background: linear-gradient(180deg, rgba(175, 255, 240, .98), rgba(90, 236, 207, .92) 55%, rgba(50, 212, 182, .92)); }
+
+    .btn::before, .card::before {
+      content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s;
+      background: radial-gradient(160px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, .22), transparent 65%);
+    }
+    .btn::before { z-index: -1; }
+    .card { position: relative; }
+    .card::before { z-index: 2; }
+    .btn:hover::before, .card:hover::before { opacity: 1; }
+
+    .card:hover { border-color: rgba(255, 255, 255, .26); box-shadow: var(--glass-edge), 0 30px 70px -30px rgba(0, 0, 0, .85), 0 24px 60px -34px color-mix(in srgb, var(--tile-accent, var(--accent)) 55%, transparent); }
+    .tile::after { border-radius: 999px; border: 1px solid var(--glass-rim); background: rgba(255, 255, 255, .14);
+      -webkit-backdrop-filter: blur(10px) saturate(180%); backdrop-filter: blur(10px) saturate(180%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35); }
+    .card-links a { background: rgba(255, 255, 255, .05); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12); transition: border-color .2s, background .2s, transform .4s var(--spring); }
+    .card-links a:hover { transform: translateY(-1px); background: rgba(255, 255, 255, .12); border-color: rgba(255, 255, 255, .26); }
+    .outro { border-top: 0; }
+
     .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
     .reveal.in { opacity: 1; transform: none; }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       .reveal { opacity: 1; transform: none; transition: none; }
       .card, .tile::before, .tile.photo img, .btn { transition: none; }
+      body::before { animation: none; }
+      .btn:hover, .btn:active, .card-links a:hover { transform: none; }
     }
   </style>
 </head>
@@ -376,7 +449,7 @@
           <h2>VR films, location-based arenas and the rest of my shipped work are on the main page.</h2>
           <div class="outro-row">
             <a class="btn primary" href="../#work">See the full portfolio</a>
-            <a class="btn" href="mailto:jorge@confusedgame.dev">Get in touch</a>
+            <a class="btn" href="../#contact">Get in touch</a>
           </div>
         </div>
         <footer>
@@ -396,6 +469,16 @@
         entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); revealer.unobserve(e.target); } });
       }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
       document.querySelectorAll('.reveal').forEach(el => revealer.observe(el));
+
+      /* Glass highlight follows the pointer */
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && matchMedia('(hover: hover)').matches) {
+        document.addEventListener('pointermove', e => {
+          const el = e.target.closest?.('.btn, .card'); if (!el) return;
+          const r = el.getBoundingClientRect();
+          el.style.setProperty('--mx', `${e.clientX - r.left}px`);
+          el.style.setProperty('--my', `${e.clientY - r.top}px`);
+        }, { passive: true });
+      }
     })();
   </script>
 </body>
